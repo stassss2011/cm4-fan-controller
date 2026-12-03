@@ -1,6 +1,6 @@
 [Unit]
 Description=EMC2301 CPU and NVMe fan controller
-After=systemd-tmpfiles-setup.service
+After=systemd-tmpfiles-setup.service fan_controller.service
 StartLimitIntervalSec=0
 
 [Service]

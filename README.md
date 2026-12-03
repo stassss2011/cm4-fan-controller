@@ -12,7 +12,7 @@ Download the ARM64 Debian package from [Releases](https://github.com/stassss2011
 and verify it against the release's `SHA256SUMS`.
 
 ```sh
-sudo apt install ./cm4-fan-controller_0.1.0-1_arm64.deb
+sudo apt install ./cm4-fan-controller_0.1.1-1_arm64.deb
 ```
 
 The package installs the defaults, enables the service, and starts it if
