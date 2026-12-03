@@ -29,7 +29,7 @@ use std::{
 const LOCK_PATH: &str = "/run/cm4-fan-controller/device.lock";
 const CONFIG_PATH: &str = "/etc/cm4-fan-controller/config.toml";
 const USAGE: &str =
-    "cm4-fan-controller [--config FILE] run|check-config|probe|test-pwm DUTY SECONDS";
+    "cm4-fan-controller [--config FILE] run|check-config|check-device|probe|test-pwm DUTY SECONDS";
 type Hardware = Fan<LinuxI2CDevice>;
 
 pub fn main() -> io::Result<()> {
@@ -52,6 +52,10 @@ pub fn main() -> io::Result<()> {
     let config = Config::load(&path)?;
     match (command.as_str(), args.collect::<Vec<_>>().as_slice()) {
         ("check-config", []) => println!("valid configuration: {}", path.display()),
+        ("check-device", []) => {
+            let _lock = claim_device(Path::new(LOCK_PATH))?;
+            open_fan(&config)?;
+        }
         ("probe", []) => {
             let _lock = claim_device(Path::new(LOCK_PATH))?;
             let mut fan = open_fan(&config)?;

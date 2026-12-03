@@ -9,33 +9,30 @@ two-pole fan configuration.
 ## Install on Raspberry Pi OS
 
 Download the ARM64 Debian package from [Releases](https://github.com/stassss2011/cm4-fan-controller/releases)
-and verify it against the release's `SHA256SUMS`. Enable `dtparam=i2c_vc=on`
-under the applicable section of `/boot/firmware/config.txt` and reboot when
-changing that setting. The device node must be accessible to group `i2c`.
-Give the chip one controller. The `i2c-fan` overlay and any existing Python
-fan service need to be disabled for the new service to own it.
+and verify it against the release's `SHA256SUMS`.
 
 ```sh
 sudo apt install ./cm4-fan-controller_0.1.0-1_arm64.deb
-sudo install -d /etc/cm4-fan-controller
-sudo install -m 0644 /usr/share/doc/cm4-fan-controller/examples/config.toml /etc/cm4-fan-controller/config.toml
-sudo cm4-fan-controller check-config
-sudo cm4-fan-controller probe
-sudo systemctl enable --now cm4-fan-controller.service
-journalctl -u cm4-fan-controller.service -n 25
 ```
 
-The package installs the service and its dedicated account. The enable step
-is explicit so the board can be configured first. Keep the configured file
-in `/etc/cm4-fan-controller/` for upgrades. See the [Ansible role](https://github.com/stassss2011/homelab/tree/main/1_rpi_setup/ansible)
-for a version-pinned install and handover from the old service.
+The package installs the defaults, enables the service, and starts it if
+the chip is available. Defaults and local changes live in
+`/etc/cm4-fan-controller/config.toml`, which is preserved across upgrades.
+Check the service with `systemctl status cm4-fan-controller.service`.
+
+The CM4 needs `dtparam=i2c_vc=on` in `/boot/firmware/config.txt`, with the
+I²C device accessible to group `i2c`. When the old Python unit or the kernel
+`i2c-fan` overlay owns the chip, the new unit skips startup. The
+[Ansible playbook](https://github.com/stassss2011/homelab/tree/main/1_rpi_setup/ansible)
+can configure the bus on a fresh Pi and handle the Python service handover.
 
 ## Cooling behavior
 
-The provided profile requires a CPU sensor and an NVMe composite sensor. The
-warmer of the CPU and the NVMe plus 5 °C controls the fan. Remove the `[nvme]`
-section for a CPU-only board. Specify `controller = "nvme0"` when several
-NVMe controllers are present.
+The default profile uses the CPU and automatically includes the NVMe composite
+sensor when an NVMe controller is present. The warmer of the CPU and the NVMe
+plus 5 °C controls the fan. Use `required = true` in `[nvme]` for boards that
+must have an SSD, or omit `[nvme]` to use only the CPU. Specify
+`controller = "nvme0"` when several NVMe controllers are present.
 
 The controller starts at full duty until the first sample. A required sensor
 failure or a sample at or above 75 °C requests full duty. The fan starts at

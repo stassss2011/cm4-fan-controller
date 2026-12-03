@@ -11,5 +11,6 @@ min_pwm = 100
 cooldown_s = 30
 
 [nvme]
+required = false
 offset_c = 5.0
 # controller = "nvme0" # Required only if there are multiple NVMe controllers.

@@ -30,6 +30,7 @@ impl Default for Config {
 pub struct Nvme {
     pub controller: Option<String>,
     pub offset_c: f64,
+    pub required: bool,
 }
 
 impl Default for Nvme {
@@ -37,6 +38,7 @@ impl Default for Nvme {
         Self {
             controller: None,
             offset_c: 5.0,
+            required: true,
         }
     }
 }

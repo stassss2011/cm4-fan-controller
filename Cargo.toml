@@ -18,19 +18,14 @@ signal-hook = "0.3"
 [package.metadata.deb]
 maintainer = "stassss2011"
 section = "utils"
-depends = "$auto, systemd"
+depends = "$auto, systemd, init-system-helpers"
 maintainer-scripts = "packaging/scripts"
 assets = [
     ["target/release/cm4-fan-controller", "usr/bin/", "755"],
-    ["packaging/config.toml", "usr/share/doc/cm4-fan-controller/examples/config.toml", "644"],
+    ["packaging/config.toml", "etc/cm4-fan-controller/config.toml", "644"],
     ["README.md", "usr/share/doc/cm4-fan-controller/README.md", "644"],
     ["LICENSE", "usr/share/doc/cm4-fan-controller/copyright", "644"],
     ["packaging/sysusers.conf", "usr/lib/sysusers.d/cm4-fan-controller.conf", "644"],
     ["packaging/tmpfiles.conf", "usr/lib/tmpfiles.d/cm4-fan-controller.conf", "644"],
+    ["packaging/units/cm4-fan-controller.service", "lib/systemd/system/cm4-fan-controller.service", "644"],
 ]
-
-[package.metadata.deb.systemd-units]
-unit-scripts = "packaging/units"
-enable = false
-start = false
-restart-after-upgrade = true

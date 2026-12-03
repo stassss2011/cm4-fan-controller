@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove)
+        if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi
+        deb-systemd-helper mask cm4-fan-controller.service >/dev/null
+        ;;
+    purge)
+        deb-systemd-helper purge cm4-fan-controller.service >/dev/null
+        deb-systemd-helper unmask cm4-fan-controller.service >/dev/null
+        ;;
+esac

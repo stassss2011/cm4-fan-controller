@@ -4,6 +4,18 @@ set -e
 if [ "$1" = configure ]; then
     systemd-sysusers /usr/lib/sysusers.d/cm4-fan-controller.conf
     systemd-tmpfiles --create /usr/lib/tmpfiles.d/cm4-fan-controller.conf
+    deb-systemd-helper unmask cm4-fan-controller.service >/dev/null
+    if deb-systemd-helper --quiet was-enabled cm4-fan-controller.service; then
+        deb-systemd-helper enable cm4-fan-controller.service >/dev/null
+    else
+        deb-systemd-helper update-state cm4-fan-controller.service >/dev/null
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        action=start
+        if [ -n "${2:-}" ]; then
+            action=try-restart
+        fi
+        deb-systemd-invoke "$action" cm4-fan-controller.service || true
+    fi
 fi
-
-#DEBHELPER#

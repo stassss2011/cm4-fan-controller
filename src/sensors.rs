@@ -16,10 +16,11 @@ pub fn read(nvme: Option<&Nvme>) -> io::Result<Temperatures> {
     let nvme = nvme
         .map(|config| {
             read_nvme(Path::new("/sys/class/nvme"), config)
-                .map(|temperature| (temperature, temperature + config.offset_c))
+                .map(|temperature| temperature.map(|value| (value, value + config.offset_c)))
                 .map_err(|error| io::Error::other(format!("NVMe temperature: {error}")))
         })
-        .transpose()?;
+        .transpose()?
+        .flatten();
     Ok(Temperatures {
         cpu,
         nvme: nvme.map(|(actual, _)| actual),
@@ -37,24 +38,30 @@ fn read_cpu(root: &Path) -> io::Result<f64> {
     read_millidegrees(&zone.join("temp"))
 }
 
-fn read_nvme(root: &Path, config: &Nvme) -> io::Result<f64> {
+fn read_nvme(root: &Path, config: &Nvme) -> io::Result<Option<f64>> {
     let controller = match &config.controller {
         Some(name) => root.join(name),
-        None => match_one(root, "NVMe controller", |path| {
+        None => match match_one(root, "NVMe controller", |path| {
             path.file_name()
                 .and_then(|name| name.to_str())
                 .and_then(|name| name.strip_prefix("nvme"))
                 .is_some_and(|suffix| {
                     !suffix.is_empty() && suffix.bytes().all(|byte| byte.is_ascii_digit())
                 })
-        })?,
+        }) {
+            Ok(controller) => controller,
+            Err(error) if !config.required && error.kind() == io::ErrorKind::NotFound => {
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+        },
     };
     let sensor = match_one(&controller, "NVMe hwmon sensor", |path| {
         path.file_name()
             .is_some_and(|name| name.to_string_lossy().starts_with("hwmon"))
             && fs::read_to_string(path.join("name")).is_ok_and(|name| name.trim() == "nvme")
     })?;
-    read_millidegrees(&sensor.join("temp1_input"))
+    read_millidegrees(&sensor.join("temp1_input")).map(Some)
 }
 
 fn match_one(
@@ -112,10 +119,21 @@ mod tests {
         fs::write(sensor.join("name"), "nvme\n").unwrap();
         fs::write(sensor.join("temp1_input"), "42850\n").unwrap();
         let config = Nvme::default();
-        assert_eq!(read_nvme(&root, &config).unwrap(), 42.85);
+        assert_eq!(read_nvme(&root, &config).unwrap(), Some(42.85));
         fs::rename(&sensor, root.join("nvme4/hwmon18")).unwrap();
-        assert_eq!(read_nvme(&root, &config).unwrap(), 42.85);
+        assert_eq!(read_nvme(&root, &config).unwrap(), Some(42.85));
         fs::remove_dir_all(&root).unwrap();
         assert!(read_nvme(&root, &config).is_err());
+        assert_eq!(
+            read_nvme(
+                &root,
+                &Nvme {
+                    required: false,
+                    ..config
+                }
+            )
+            .unwrap(),
+            None
+        );
     }
 }
