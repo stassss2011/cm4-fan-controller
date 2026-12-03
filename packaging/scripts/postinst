@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    systemd-sysusers /usr/lib/sysusers.d/cm4-fan-controller.conf
+    systemd-tmpfiles --create /usr/lib/tmpfiles.d/cm4-fan-controller.conf
+fi
+
+#DEBHELPER#

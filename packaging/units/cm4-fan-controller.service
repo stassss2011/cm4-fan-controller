@@ -1,0 +1,22 @@
+[Unit]
+Description=EMC2301 CPU and NVMe fan controller
+After=systemd-tmpfiles-setup.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+User=cm4-fan-controller
+SupplementaryGroups=i2c
+ExecStart=/usr/bin/cm4-fan-controller run
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=20s
+TimeoutStopSec=10s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/cm4-fan-controller
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

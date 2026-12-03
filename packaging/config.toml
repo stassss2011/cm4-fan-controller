@@ -1,0 +1,15 @@
+bus = 10
+address = 0x2f
+poll_ms = 5000
+hardware_watchdog = false
+
+[cooling]
+off_c = 45.0
+on_c = 55.0
+full_c = 75.0
+min_pwm = 100
+cooldown_s = 30
+
+[nvme]
+offset_c = 5.0
+# controller = "nvme0" # Required only if there are multiple NVMe controllers.

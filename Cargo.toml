@@ -1,0 +1,36 @@
+[package]
+name = "cm4-fan-controller"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+description = "Temperature-based EMC2301 fan controller for Linux"
+license = "MIT"
+repository = "https://github.com/stassss2011/cm4-fan-controller"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+i2cdev = "0.6"
+signal-hook = "0.3"
+
+[package.metadata.deb]
+maintainer = "stassss2011"
+section = "utils"
+depends = "$auto, systemd"
+maintainer-scripts = "packaging/scripts"
+assets = [
+    ["target/release/cm4-fan-controller", "usr/bin/", "755"],
+    ["packaging/config.toml", "usr/share/doc/cm4-fan-controller/examples/config.toml", "644"],
+    ["README.md", "usr/share/doc/cm4-fan-controller/README.md", "644"],
+    ["LICENSE", "usr/share/doc/cm4-fan-controller/copyright", "644"],
+    ["packaging/sysusers.conf", "usr/lib/sysusers.d/cm4-fan-controller.conf", "644"],
+    ["packaging/tmpfiles.conf", "usr/lib/tmpfiles.d/cm4-fan-controller.conf", "644"],
+]
+
+[package.metadata.deb.systemd-units]
+unit-scripts = "packaging/units"
+enable = false
+start = false
+restart-after-upgrade = true
